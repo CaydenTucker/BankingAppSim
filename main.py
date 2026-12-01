@@ -30,3 +30,58 @@ def build_app(dp_path: str | None = None):
     pw_manager = PasswordManager(iterations = settings.pbkdf2_iterations)
     auth = AuthService(db, pw_manager, audit_log)
     perms = PermissionGuard(db)
+
+    notifications = NotificationService()
+    account_service = AccountService(db, rules, audit_log, notifications)
+    transaction_service = TransactionService(db, rules, audit_log, notifications)
+    reporting_service = ReportingService(db)
+    payment_scheduler = PaymentScheduler(db, transaction_service)
+
+    return {
+        "settings": settings,
+        "rules": rules,
+        "db": db,
+        "audit_log": audit_log,
+        "pw_manager": pw_manager,
+        "auth": auth,
+        "perms": perms,
+        "notifications": notifications,
+        "account_service": account_service,
+        "transaction_service": transaction_service,
+        "reporting_service": reporting_service,
+        "payment_scheduler": payment_scheduler,
+    }
+
+def run_cli():
+    ctx = build_app()
+    auth = ctx["auth"]
+    perms = ctx["perms"]
+    acc_svs = ctx["account_service"]
+    trans_svs = ctx["transaction_service"]
+    rep_svs = ctx["reporting_service"]
+
+    print("=== Welcome to the Banking Application CLI ===")
+    while True:
+        print("\nPlease choose an option:")
+        print("1. Login")
+        print("2. Register")
+        print("3. Exit")
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "3":
+            break
+        elif choice == "1":
+            username = input("Username: ").strip()
+            password = input("Password: ").strip()
+            user = auth.login(username, password)
+            if user:
+                print(f"Welcome, {user.username}!")
+                continue
+
+            dash = DashboardView(acc_svc, trans_svc, rep_svc)
+            acc_view = AccountsView(acc_svs)
+            trans_view = TransactionsView(trans_svs)
+            tr_view = TransfersView(tr_svs)
+            prof_view = ProfileView(auth)
+            admin_view = AdminView(perms, rep_svs, ctx["payment_scheduler"])
+            
