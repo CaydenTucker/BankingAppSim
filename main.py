@@ -1,4 +1,6 @@
 from pathlib import Path
+
+from requests import session
 from config.settings import Settings 
 from config.banking_rules import BankingRules 
 from database.database import DatabaseManager
@@ -84,4 +86,38 @@ def run_cli():
             tr_view = TransfersView(tr_svs)
             prof_view = ProfileView(auth)
             admin_view = AdminView(perms, rep_svs, ctx["payment_scheduler"])
-            
+
+            while True:
+                dash.render(session)
+                print(
+                    "[A]ccounts | [D]eposits | [W]ithdrawals | [T]ransfers "
+                    "[H]istory | [P]rofile | [R]eports | [L]ogout"
+                )
+                act = input("Choose an action: ").strip().upper()
+                if act == "L":
+                    auth.logout(session["token"])
+                    break
+                elif act == "A":
+                    acc_view.menu(session)
+                elif act == "D":
+                    trans_view.deposit(session)
+                elif act == "W":
+                    trans_view.withdraw(session)
+                elif act == "T":
+                    tr_view.transfer(session)
+                elif act == "H":
+                    trans_view.history(session)
+                elif act == "P":
+                    prof_view.show(session)
+                elif act == "M":
+                    admin_view.menu(session)
+        elif choice == "2":
+            email = input("Enter your email: ").strip()
+            username = input("Choose a username: ").strip()
+            password = input("Choose a password: ").strip()
+            full_name = input("Enter your full name: ").strip()
+            user = auth.register(username, password, email, full_name)
+            print(f"Registered user: {user['username']} (ID: {user['id']}). Please log in.")
+
+if __name__ == "__main__":
+    run_cli()
