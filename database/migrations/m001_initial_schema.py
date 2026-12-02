@@ -47,3 +47,19 @@ CREATE TABLE IF NOT EXISTS scheduled_payments (
     status TEXT NOT NULL DEFAULT 'pending',
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id TEXT PRIMARY KEY,
+    actor_id TEXT,
+    action TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_accounts_customer ON accounts(customer_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_account ON transactions(account_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_ledger_group ON ledger_entries(tx_group_id);
+CREATE INDEX IF NOT EXISTS idx_scheduled_status ON scheduled_payments(status, run_at);
+"""
