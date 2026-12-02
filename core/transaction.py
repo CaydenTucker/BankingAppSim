@@ -1,20 +1,21 @@
 from dataclasses import dataclass
 from decimal import Decimal
-from core.error_codes import BankingError, ErrorCode
-from core.account import money
+from database.models import new_id, utc_now_iso
 
-@dataclass(frozen=True)
-# Represents an tranfer record in the banking application
-# Stores essential information about source account ID, Destination account ID, amount and description
-class TransferRequest:
-    from_account_id: str
-    to_account_id: str
+@dataclass(frozen = True)
+class Transaction:
+    id: str
+    account_id: str
+    trans_type: str
     amount: Decimal
-    description: str = "Account transfer"
+    balamce_after: Decimal
+    reference: str | None = None
+    description: str = ""
+    created_at: str = ""
 
-
-class TransferValidator:
-    from_account_id: str
-    to_account_id: str
-    amount: Decimal
-    description: str = "Account transfer"
+    @classmethod
+    def create (
+        cls, account_id: str, trans_type: str, ammount: Decimal, balance_after: Decimal,
+        reference_id: str | Npne = None, description: str = "",
+    ) -> "Transaction":
+        return 
