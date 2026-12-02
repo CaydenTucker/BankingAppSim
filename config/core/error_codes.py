@@ -10,3 +10,9 @@ class ErrorCode(str, Enum):
     FRAUD_DETECTED = "ERROR: Fraud detected"
     UNAUTHORIZED_ACCESS = "ERROR: Unauthorized access"
     LEDGER_IMBALANCE = "ERROR: Ledger imbalance"
+
+class BankingError(Exception):
+    def __init__(self, code: ErrorCode, message: str):
+        super().__init__(message)
+        self.code
+        self.message = message 
