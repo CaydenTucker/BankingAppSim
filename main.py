@@ -20,6 +20,7 @@ from interface.transfers import TransfersView
 from interface.profile import ProfileView
 from interface.admin import AdminView
 
+# Function to build and initialize the banking application components
 def build_app(dp_path: str | None = None):
     settings = Settings.load(dp_path = dp_path)
     rules = BankingRules()
@@ -135,4 +136,5 @@ def run_cli():
             print(f"Registered user: {user['username']} (ID: {user['id']}). Please log in.")
 
 if __name__ == "__main__":
+    # Run the command-line interface (CLI) for the banking application when the script is executed directly
     run_cli()
