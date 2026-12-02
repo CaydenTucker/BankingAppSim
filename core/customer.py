@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-@dataclass 
+@dataclass
 class Customer: 
     id: str
     username: str
