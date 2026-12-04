@@ -46,7 +46,7 @@ class Bank:
 
     def get_accounts_by_customer(self, customer_id: str) -> list[Account]:
          # Retrieve all accounts associated with the customer
-         row = self.db.fetch_all("SELECT * FROM accounts WHERE customer_id = ? ORDR BY created_at", (customer_id))
+         rows = self.db.fetch_all("SELECT * FROM accounts WHERE customer_id = ? ORDR BY created_at", (customer_id))
          # Convert each database record into an Account object 
          return [
             Account(
@@ -56,7 +56,7 @@ class Bank:
             for r in rows
         ]
 
-    def update_balance(self, account_type: str, new_balance: Decimal, conn = None) -> None:
+    def update_balance(self, account_id: str, new_balance: Decimal, conn = None) -> None:
          sql = "UPDATE accounts SET balance = ? WHERE id = ?"
          params = (str(money(new_balance)), account_id)
          # use the supplied connection when operating inside a transaction
@@ -65,7 +65,7 @@ class Bank:
          else:
               self.db.execute(sql, params)
 
-    def set_status(self, accoutn_id: str, status: str) -> None:
+    def set_status(self, account_id: str, status: str) -> None:
          # Only allow the three supported account statuses
          if status not in ("active", "frozen", "closed"):
               raise ValueError("Invalid account status")
