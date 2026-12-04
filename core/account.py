@@ -9,7 +9,7 @@ def money(value: Decimal | int | str | float) -> Decimal:
 class Account:
     id: str
     customer_id: str
-    account_nuber: str
+    account_number: str
     account_type: str  # "checking" | "savings"
     balance: Decimal
     currency: str = "USD"
