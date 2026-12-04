@@ -48,3 +48,23 @@ class AuthService:
             "INSERT INTO sessions (token, customer_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
             (token, row["id"], expires, now.isoformat()),
         )
+
+    def logout(self, token: str) -> None:
+        # Invalidate a session token by deleting it from the table 
+        self.db.execute("DELETE FROM sessions WHERE token = ?", (token,))
+
+    def get_session(self, token: str) -> dict | None:
+        # return active session details for token, purging expired sessions automatically
+        row = self.db.fetch_one(
+           "SELECT s.token, s.expires_at, c.id AS customer_id, c.username, c.full_name, c.role ", 
+           "FROM sessions s JOIN customers c ON c.id = s.customer_id WHERE s.token = ?", (token,),
+        )
+        # checks if matching session exists, if not, return None if not found 
+        if not row:
+            return None
+        # Compare the session expiation time with the current UTC time 
+        if datetime.fromisoformat(row["expires_at"]) <= datetime.now(timezone.utc):
+            # Delete the expired session so it cannot be used again
+            self.logout(token)
+            return None
+        return dict(row)
