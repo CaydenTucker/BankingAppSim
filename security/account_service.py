@@ -5,3 +5,26 @@ from core.account import money
 from core.interest import InterestCalculator
 from database.models import new_id, utc_now_iso
 
+class AccountServices:
+    # Orchastrate account creation, status updates, queries, and daily interest posting 
+    def __init__(self, db, rules: BankingRules, audit_log, notification_service):
+        self.db = db
+        self.rules = rules
+        self.bank = Bank(db)
+        self.audit_log = audit_log 
+        self.notifications = notification_service
+        self.interest_calc = InterestCalculator(rules)
+
+    def create_account(self, customer_id: str, account_type: str = "checking", initial_deposit: Decimal = Decimal("25.00"),):
+        # Validate minimum opening deposit, open the account, and log the initial deposit
+        deposit = money(initial_deposit)
+        if deposit < self.rules.min_opening_deposit:
+            raise ValueError(f"Minimum opening deposit is {self.rules.min_opening_deposit}")
+
+        account = self.bank.open_account(customer_id, account_type = account_type, initial_deposit = deposit)
+        tx_id = new_id("tx")
+        self.db.execute(
+            "INSERT INTO transactions (id, account_id, tx_type, amount, balance_after, reference_id, description, created_at)",
+            "VALUES (?, ?, 'deposit', ?, ?, NULL, 'Opening deposit', ?)"
+        )
+

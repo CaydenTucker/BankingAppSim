@@ -62,7 +62,7 @@ def run_cli():
     auth = ctx["auth"]
     perms = ctx["perms"]
     acc_svs = ctx["account_service"]
-    trans_svs = ctx["transaction_service"]
+    tx_svs = ctx["transaction_service"]
     rep_svs = ctx["reporting_service"]
 
     print("=== Welcome to the Banking Application CLI ===")
@@ -84,9 +84,9 @@ def run_cli():
                 print(f"Welcome, {user.username}!")
                 continue
 
-            dash = DashboardView(acc_svc, trans_svc, rep_svc)
+            dash = DashboardView(acc_svc, tx_svc, rep_svc)
             acc_view = AccountsView(acc_svs)
-            trans_view = TransactionsView(trans_svs)
+            tx_view = TransactionsView(tx_svs)
             tr_view = TransfersView(tr_svs)
             prof_view = ProfileView(auth)
             admin_view = AdminView(perms, rep_svs, ctx["payment_scheduler"])
@@ -109,16 +109,16 @@ def run_cli():
                     acc_view.menu(session)
                 elif act == "D":
                     # Render the deposits view for the logged-in user and handle deposit transactions
-                    trans_view.deposit(session)
+                    tx_view.deposit(session)
                 elif act == "W":
                     # Render the withdrawals view for the logged-in user and handle withdrawal transactions
-                    trans_view.withdraw(session)
+                    tx_view.withdraw(session)
                 elif act == "T":
                     # Render the transfers view for the logged-in user and handle transfer transactions
                     tr_view.transfer(session)
                 elif act == "H":
                     # Render the transaction history view for the logged-in user and display past transactions
-                    trans_view.history(session)
+                    tx_view.history(session)
                 elif act == "P":
                     # 
                     prof_view.show(session)

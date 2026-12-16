@@ -43,7 +43,7 @@ class AccountRecord:
 class TransactionRecord:
     id: str
     account_id: str
-    trans_type: str # "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "interest" | "fee"
+    tx_type: str # "deposit" | "withdrawal" | "transfer_in" | "transfer_out" | "interest" | "fee"
     amount: Decimal
     balance_after: Decimal
     reference: Optional[str] = None
@@ -55,7 +55,7 @@ class TransactionRecord:
 # account ID, direction (debit or credit), amount, optional description, and creation timestamp
 class LedgerEntryRecord:
     id: str
-    trans_group_id: str
+    tx_group_id: str
     account_id: str
     direction: str # "debit" | "credit"
     amount: Decimal

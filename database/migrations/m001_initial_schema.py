@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 CREATED TABLE IF NOT EXISTS transactions (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id),
-    trans_type TEXT NOT NULL,
+    tx_type TEXT NOT NULL,
     amount TEXT NOT NULL,
     balance_after TEXT NOT NULL,
     reference TEXT,

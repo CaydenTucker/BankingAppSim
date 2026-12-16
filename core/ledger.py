@@ -7,13 +7,13 @@ class Ledger:
         self.db = db
     def record_double_entry(
             self, debit_account_id: str, credit_account_id: str, amount: Decimal,
-            description: str = "", trans_group_id: str | None = None, conn = None,
+            description: str = "", tx_group_id: str | None = None, conn = None,
     ) -> str:
         if amount <= Decimal("0.00"):
             raise BankingError(ErrorCode.INVALID_AMOUNT, "Ledger entry amount must be positive.")
 
         # Generate the transaction group ID, timestamp, and unique IDs for both ledger entries 
-        group = trans_group_id or new_id("grp")
+        group = tx_group_id or new_id("grp")
         now = utc_now_iso()
         debit_id = new_id("led")
         credit_id = new_id("led")
@@ -27,7 +27,7 @@ class Ledger:
 
         # SQL statement used to insert ledger entires into database 
         sql = """
-            INSERT INTO ledger_entries (id, trans_group_id, account_id, direction, amount, description, created_at)
+            INSERT INTO ledger_entries (id, tx_group_id, account_id, direction, amount, description, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """
         # If an connection is provided, use it to insert both entries within caller's transaction
@@ -39,12 +39,12 @@ class Ledger:
         self.verify_group_balanced(group, conn = conn)
         return group
 
-    def verify_group_balanced(self, trans_group_id: str, conn = None) -> bool:
+    def verify_group_balanced(self, tx_group_id: str, conn = None) -> bool:
         # retrieve all ledger entries belonging to the specific transaction group
-        sql = "SELECT direction, amount FROM ledger_entries WHERE trans_group_id = ?"
+        sql = "SELECT direction, amount FROM ledger_entries WHERE tx_group_id = ?"
         # Use the provided connection if available:
         # otherwise, retrieve the entires through the database handler 
-        rows = conn.execute(sql, (trans_group_id,)).fetchall() if conn else self.db.fetch_all(sql, (trans_group_id,))
+        rows = conn.execute(sql, (tx_group_id,)).fetchall() if conn else self.db.fetch_all(sql, (tx_group_id,))
         # Calculate the total debit amount using Decimal for accurate
         # financial calculations and to avoid floating-point precisions errors
         debits = sum((Decimal(r["amount"]) for r in rows if r["direction"] == "debit"), Decimal("0.00"))
@@ -56,6 +56,6 @@ class Ledger:
         if debits != credits or debits == Decimal("0.00"):
             raise BankingError(
                 ErrorCode.LEDGER_IMBALANCE,
-                f"Ledger group {trans_group_id} unbalanced: debits={debits}, credits={credits}",
+                f"Ledger group {tx_group_id} unbalanced: debits={debits}, credits={credits}",
             )
         return True
