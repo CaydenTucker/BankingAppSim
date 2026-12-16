@@ -25,6 +25,36 @@ class AccountServices:
         tx_id = new_id("tx")
         self.db.execute(
             "INSERT INTO transactions (id, account_id, tx_type, amount, balance_after, reference_id, description, created_at)",
-            "VALUES (?, ?, 'deposit', ?, ?, NULL, 'Opening deposit', ?)"
+            "VALUES (?, ?, 'deposit', ?, ?, NULL, 'Opening deposit', ?)",
+            (tx_id, account.id, str(deposit), str(account.balance), utc_now_iso()),
         )
+        self.audit_log.record(customer_id, "ACCOUNT_CREATED", "account", account.id, f"type={account_type}")
+        return account
+
+    def list_account(self, customer_id: str):
+        # return all account owned by customer_id
+        return self.bank.get_accounts_by_customer(customer_id)
+    def get_account(self, account_id: str):
+        # return a single account by ID
+        return self.bank.get_account(account_id)
+    def freeze_account(self, actor_id: str, account_id: str) -> None:
+        # freeze an account and write an audit trail entry
+        self.bank.set_status(account_id, "frozen")
+        self.audit_log.record(actor_id, "ACCOUNT_FROZEN", "account", account_id, "")
+    def apply_daily_interest(self, account_id: str) -> Decimal:
+        # Calculate and automatically credit daily interest to an account if positive
+        acc = self.bank.get_account(account_id)
+        interest = self.interest_calc.daily_interest(acc.balance, acc.account_type)
+        if interest <= Decimal("0.00"):
+            return Decimal("0.00")
+        new_bal = money(acc.balance + interest)
+        tx_id = new_id("tx")
+        with self.db.transaction() as conn:
+            conn.execute("UPDATE accounts SET balance = ? WHERE id = ?", (str(new_bal), acc.id))
+            conn.execute(
+                "INSERT INTO transaction (id, account_id, tx_type, amount, balance_after, reference_id, description, created_at)"
+                "VALUES (?, ?, 'interest', ?, ?, NULL, 'Daily interest credit', ?)",
+                (tx_id, acc.id, str(interest), str(new_bal), utc_now_iso())
+            )
+        return interest
 
