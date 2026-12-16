@@ -2,7 +2,7 @@ from decimal import Decimal
 from config.banking_rules import BankingRules
 from core.error_codes import BankingError, ErrorCode 
 
-class FraudDector:
+class FraudDetector:
     # Evaluates transactions for high-value amounts and rapid transaction frequency 
     def __init__(self, rules: BankingRules, db):
         self.rules = rules

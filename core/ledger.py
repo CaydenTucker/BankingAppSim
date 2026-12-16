@@ -1,6 +1,6 @@
 from decimal import Decimal
 from database.models import new_id, utc_now_iso
-from core.error.codes import BankingError, ErrorCode
+from core.error_codes import BankingError, ErrorCode
 
 class Ledger:
     def __init__(self, db):
