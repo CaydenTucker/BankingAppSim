@@ -10,7 +10,7 @@ class Transaction:
     account_id: str
     tx_type: str
     amount: Decimal
-    balamce_after: Decimal
+    balance_after: Decimal
     reference: str | None = None
     description: str = ""
     created_at: str = ""
@@ -18,17 +18,17 @@ class Transaction:
     @classmethod
     def create (
         # Defines a class method that accepts the transaction deatils needed to create a new Transaction
-        cls, account_id: str, tx_type: str, ammount: Decimal, balance_after: Decimal,
+        cls, account_id: str, tx_type: str, amount: Decimal, balance_after: Decimal,
         reference_id: str | None = None, description: str = "",
     ) -> "Transaction":
         return cls(
             # Creates and returns a Transaction object, generating a unique transaction ID and recording the current UTC timestamp
-            id = new_id(transaction)
-            account_id = account_id
+            id = new_id("tx"),
+            account_id = account_id,
             tx_type = tx_type
-            amount = amount
-            balance_after = balance_after
-            reference_id = reference_id
-            description = description
-            created_at = utc_now_iso()
+            amount = amount,
+            balance_after = balance_after,
+            reference_id = reference_id,
+            description = description,
+            created_at = utc_now_iso(),
         )
