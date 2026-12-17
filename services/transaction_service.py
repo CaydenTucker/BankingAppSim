@@ -45,6 +45,7 @@ class TransactionService:
 
     def deposit(self, account_id: str, amount: Decimal, description: str = "Deposit") -> Decimal:
         # Credit an active account, record a deposit transaction, and return the new balance
+        amt = money(amount)
         if amt < self.rules.min_transaction_amount:
             raise BankingError(ErrorCode.INVALID_AMOUNT, "Deposit amount too small.")
 
