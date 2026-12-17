@@ -30,6 +30,20 @@ class AccountService:
         )
         self.audit_log.record(customer_id, "ACCOUNT_CREATED", "account", account.id, f"type={account_type}")
         return account
+
+    def list_accounts(self, customer_id: str):
+        # Return all accounts owned by customer_id
+        return self.bank.get_accounts_by_customer(customer_id)
+
+    def get_account(self, account_id: str):
+        # return  a single account by ID
+        return self.bankk.get_account(account_id)
+
+    def freeze_account(self, actor_id: str, account_id: str) -> None:
+        # Freeze an account and write an audit trail entry 
+        self.bank.set_status(account_id, "frozen")
+        self.audit_log.record(actor_id, "ACCOUNT_FROZEN", "account", account_id, "")
+
     
 
     
