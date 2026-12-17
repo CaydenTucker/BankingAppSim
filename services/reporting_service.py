@@ -22,4 +22,7 @@ class ReportingServicce:
             "transaction": [dict(t) for t in txs],
         }
 
-    
+    def audit_summary( self, limit: int = 20) -> list[dict]:
+        # Return the latest audit log rows for administrative review
+        rows = self.db.fetch_all("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?", (limit,))
+        return [dict(r) for r in rows]
