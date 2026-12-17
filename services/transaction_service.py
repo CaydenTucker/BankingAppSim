@@ -58,3 +58,47 @@ class TransactionService:
         self.audit_log.record(acc.customer_id, "DEPOSIT", "account", acc.id, f"amount={amt}")
         return new_bal
 
+    def transfer(self, from_account_id: str, to_account_id: str, amount: Decimal, description: str = "Transfer") -> str:
+        # Transfer funds between two active accounts with balanced double-entry ledger rows 
+        amt = money(amount)
+        src = self.bank.get_account(from_account_id)
+        dst = self.bank.get_account(to_account_id)
+        src.ensure_active()
+        dst.ensure_active()
+
+        used_today = self._daily_outflow(src.id, ("transfer_out",))
+        req = TransferRequest(src.id, dst.id, amt, description)
+        self.transfer_validator.validate(req, used_today, self.rules.daily_transfer_limit)
+        self.fraud.enforce(src.id, amt)
+
+        if src.balance < amt:
+            raise BankingError(ErrorCode.INSUFFICIENT_FUNDS, "Insufficient funds for transfer.")
+
+        new_src_bal = money(src.balance - amt)
+        new_dst_bal = money(dst.balance + amt)
+        ref_id = new_id("trf")
+
+        # Update both balances, both transaction rows, and ledger entries in one transaction.
+        with self.db.transaction() as conn:
+            conn.execute("UPDATE accounts SET balance = ? WHERE id = ?", (str(new_src_bal), src.id))
+            conn.execute("UPDATE accounts SET balance = ? WHERE id = ?", (str(new_dst_bal), dst.id))
+            self._insert_tx(conn, src.id, "transfer_out", amt, new_src_bal, ref_id, description)
+            self._insert_tx(conn, dst.id, "transfer_in", amt, new_dst_bal, ref_id, description)
+            self.ledger.record_double_entry(
+                debit_account_id = src.id, credit_account_id = dst.id, amount = amt, 
+                description = description, tx_group_id = ref_id, conn = conn,
+            )
+        if new_src_bal < self.rules.low_balance_threshold:
+            self.notifications.notify_low_balance(src.customer_id, src.account_number, new_src_bal)
+        self.audit_log.record(src.customer_id, "TRANSFER", "transfer", ref_id, f"from={src.id} to={dst.id} amt={amt}")
+        return ref_id
+
+    def history(self, account_id: str, limit: int = 25) -> list[dict]:
+        # Return recent transactions for an account ordered newest first
+        rows = self.db.fetch_all(
+            "SELECT * FROM transactions WHERE account_id = ? ORDER BY created_at DESC LIMIT ?",
+            (account_id, limit),
+        )
+        return [dict(r) for r in rows]
+
+
