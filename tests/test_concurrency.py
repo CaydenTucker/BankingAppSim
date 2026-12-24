@@ -5,7 +5,7 @@ from main import build_app
 
 class TestConcurrency(unittest.TestCase):
     # Test that concurrent withdrawal threads cannot overdraw an account
-    
+    # testing for sync
     def setUp(self):
         # Creates the application using an in-memory database for testing
         self.ctx = build_app(":memory:")
